@@ -100,6 +100,20 @@ while True:
         time.sleep_ms(1000 - elapsed)
 ```
 
+#### 3.1. Temperature & Humidity Compensation
+
+By default, `measure_raw_signal()` assumes **50% relative humidity** and **25 C**. For higher accuracy in changing environments, pass real readings (`int` or `float`) from an external sensor (such as SHT4x, BME280, or BME680) inside your measurement loop:
+
+```python
+    # Example values from an external RHT sensor (e.g., BME280, BME680)
+    ambient_rh = 45.5    # Relative humidity in % (0.0 to 100.0)
+    ambient_temp = 23.4  # Temperature in C (-45.0 to 130.0)
+
+    # Pass real environmental data for on-chip compensation
+    raw = sensor.measure_raw_signal(rel_hum=ambient_rh, temperature=ambient_temp)
+```
+
+
 ---
 
 ## Troubleshooting Note (SGP41 returning `0xFF, 0xFF, 0xFF`)
