@@ -153,16 +153,16 @@ class SGP4X(IDentifier, Iterator):
                     error_msg=f"Неверная длина ответа в байтах: {answ_length}!")
 
     @staticmethod
-    def _check_rh_temp(rh: None | int, temp: None | int):
+    def _check_rh_temp(rh: None | int | float, temp: None | int | float):
         """Проверяет относительную влажность (rh в %) и температуру (temp в гр. Цельсия)
         на принадлежность к верному диапазону 0..100 и -45..130 соответственно."""
         if (rh is None) == (temp is None):
             raise ValueError("Нужно передать только один параметр: либо rh, либо temp!")
         _val, _valid_rng = None, None
         if rh is not None:
-            _val, _valid_rng = rh, range(101)
+            _val, _valid_rng = round(rh), range(101)
         if temp is not None:
-            _val, _valid_rng = temp, range(-45, 131)
+            _val, _valid_rng = round(temp), range(-45, 131)
         #
         _err_msg = f"Значение {_val} вне допустимого диапазона {_valid_rng}!"
         check_value(_val, _valid_rng, _err_msg)
@@ -276,7 +276,7 @@ class SGP4X(IDentifier, Iterator):
                                                with_params=True, rel_hum=rel_hum, temperature=temperature)
         return measured_values_sgp4x(VOC=t[0], NOx=None)
 
-    def measure_raw_signal(self, rel_hum: int = 50, temperature: int = 25) -> measured_values_sgp4x:
+    def measure_raw_signal(self, rel_hum: int | float = 50, temperature: int | float = 25) -> measured_values_sgp4x:
         """Команда запускает/продолжает режим измерения VOC. Она запускает одно измерение необработанного сигнала (SRAW_VOC),
         которое возвращается через 30 мс. Необработанное значение сигнала в тактах предоставляется в виде одного 16-битного слова,
         за которым следует один байт CRC. Необработанный сигнал в тактах пропорционален логарифму сопротивления датчика.
